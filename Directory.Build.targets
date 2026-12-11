@@ -1,0 +1,118 @@
+<Project>
+
+    <!--
+    MSBuild stuff to acquire the necessary SDKs (WASI SDK and Emscripten) automatically. It will take a few mins on the
+    first build on a given machine, but after that should no-op.
+
+    The WASI SDK / Emscripten targets this hooks into are defined by the ILCompiler package
+    (Microsoft.NETCore.Native.Wasm.targets): _InitializeWasiSdk for wasi builds and _InitializeEmsdk for browser builds.
+    Those run before any native compilation, so downloading there is always early enough.
+    -->
+
+    <PropertyGroup>
+        <!-- Keep this block all in sync manually, since URLs can be arbitrary.
+             WASI Preview 1 on the 10.0 toolchain uses wasi-sdk 29 (which ships p1 sysroot and
+             wasm32-wasip1 triple support). -->
+        <WasiSdkVersion>29.0</WasiSdkVersion>
+        <WasiSdkUrl Condition="$([MSBuild]::IsOSPlatform('Windows')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-29/wasi-sdk-29.0-arm64-windows.tar.gz</WasiSdkUrl>
+        <WasiSdkUrl Condition="$([MSBuild]::IsOSPlatform('Windows'))">https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-29/wasi-sdk-29.0-x86_64-windows.tar.gz</WasiSdkUrl>
+        <WasiSdkUrl Condition="$([MSBuild]::IsOSPlatform('Linux')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-29/wasi-sdk-29.0-arm64-linux.tar.gz</WasiSdkUrl>
+        <WasiSdkUrl Condition="$([MSBuild]::IsOSPlatform('Linux'))">https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-29/wasi-sdk-29.0-x86_64-linux.tar.gz</WasiSdkUrl>
+        <WasiSdkUrl Condition="$([MSBuild]::IsOSPlatform('OSX')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-29/wasi-sdk-29.0-arm64-macos.tar.gz</WasiSdkUrl>
+        <WasiSdkUrl Condition="$([MSBuild]::IsOSPlatform('OSX'))">https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-29/wasi-sdk-29.0-x86_64-macos.tar.gz</WasiSdkUrl>
+        <WasiSdkRoot>$([System.IO.Path]::Combine("$([System.Environment]::GetFolderPath(SpecialFolder.UserProfile))", ".wasi-sdk", "wasi-sdk-$(WasiSdkVersion)"))</WasiSdkRoot>
+        <!-- Set at evaluation time so the ILCompiler package's checks (_InitializeWasiSdk/_InitializeEmsdk) pass even if a hook is skipped. -->
+        <WASI_SDK_PATH Condition="'$(WASI_SDK_PATH)' == ''">$(WasiSdkRoot)</WASI_SDK_PATH>
+
+        <!-- WASI Preview 1 output: the 10.0 runtimelab package hardcodes wasip2. Override it with the p1
+             triple (wasi-sdk 29 ships a wasm32-wasip1 sysroot). The WasmComponentTypeWit item that would
+             produce a component is removed in StripWasmComponentType below. This is an unsupported
+             configuration — pinned package versions are the contract. -->
+        <IlcLlvmTarget Condition="'$(_targetOS)' == 'wasi'">wasm32-unknown-wasip1</IlcLlvmTarget>
+
+        <EmSdkVersion>3.1.23</EmSdkVersion>
+        <EmSdkUrl>https://github.com/emscripten-core/emsdk/archive/refs/tags/$(EmSdkVersion).zip</EmSdkUrl>
+        <EmscriptenRoot>$([System.IO.Path]::Combine("$([System.Environment]::GetFolderPath(SpecialFolder.UserProfile))", ".emsdk", "emsdk-$(EmSdkVersion)"))</EmscriptenRoot>
+        <EMSDK Condition="'$(EMSDK)' == ''">$(EmscriptenRoot)</EMSDK>
+
+        <CopyWasmToOutputDependsOn>
+            $(CopyWasmToOutputDependsOn);
+            ObtainWasiSdk;
+            PrepareBuildWasmInputs;
+            BuildWasm;
+        </CopyWasmToOutputDependsOn>
+    </PropertyGroup>
+
+    <!-- Download the WASI SDK right before the ILCompiler package checks for it. Hooking both names covers
+         the .NET 8 runtimelab wasm targets (_InitializeWasiSdk does not exist there; the check lives in
+         CheckWasmSdks) and any newer toolchain that reintroduces that target. Also set WASI_SDK_PATH at
+         evaluation time (above) as a belt-and-braces measure. -->
+    <Target Name="PrepareWasiSdk" BeforeTargets="CheckWasmSdks;_InitializeWasiSdk" DependsOnTargets="ObtainWasiSdk">
+        <PropertyGroup>
+            <WASI_SDK_PATH>$(WasiSdkRoot)</WASI_SDK_PATH>
+        </PropertyGroup>
+    </Target>
+
+    <!-- The 10.0 package creates a WasmComponentTypeWit item (*.wit from the framework native dir) for wasi
+         that adds a component-type linker flag producing a wasip2 component; strip it for p1. -->
+    <Target Name="StripWasmComponentType" AfterTargets="SetupOSSpecificProps">
+        <ItemGroup>
+            <WasmComponentTypeWit Remove="@(WasmComponentTypeWit)" />
+        </ItemGroup>
+    </Target>
+
+    <!-- The 10.0 runtimelab p1 chain uses wasi-sdk's clang directly, so Emscripten is only needed for
+         browser builds. -->
+    <Target Name="PrepareEmscripten" BeforeTargets="CheckWasmSdks;_InitializeEmsdk" DependsOnTargets="SetupEmscripten" Condition="'$(_targetOS)' == 'browser'">
+        <PropertyGroup>
+            <EmSdk>$(EmscriptenRoot)</EmSdk>
+            <EMSDK>$(EmscriptenRoot)</EMSDK>
+        </PropertyGroup>
+    </Target>
+
+    <Target Name="ObtainEmscripten" Condition="!(Exists('$(EmscriptenRoot)'))">
+        <PropertyGroup>
+            <EmSdkDownloadTempDir>$(IntermediateOutputPath)\emsdk-temp</EmSdkDownloadTempDir>
+        </PropertyGroup>
+
+        <MakeDir Directories="$(EmSdkDownloadTempDir)" />
+        <DownloadFile
+                SourceUrl="$(EmSdkUrl)"
+                DestinationFolder="$(EmSdkDownloadTempDir)">
+            <Output TaskParameter="DownloadedFile" ItemName="EmSdkDownloadTempFile" />
+        </DownloadFile>
+
+        <!-- Windows 10+ has tar built in, so this should work cross-platform -->
+        <Message Importance="high" Text="Extracting @(EmSdkDownloadTempFile) to $(EmscriptenRoot)..." />
+        <MakeDir Directories="$(EmscriptenRoot)" />
+        <Exec Command="tar -xf &quot;@(EmSdkDownloadTempFile)&quot; -C . --strip-components=1" WorkingDirectory="$(EmscriptenRoot)" />
+        <RemoveDir Directories="$(EmSdkDownloadTempDir)" />
+    </Target>
+
+    <!-- Install/activate the pinned toolchain version. Idempotent — no-ops when already installed. -->
+    <Target Name="SetupEmscripten" DependsOnTargets="ObtainEmscripten" Condition="!(Exists('$(EmscriptenRoot)/upstream/bin'))">
+        <Exec Command="&quot;$(EmscriptenRoot)\emsdk.bat&quot; install $(EmSdkVersion)" WorkingDirectory="$(EmscriptenRoot)" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
+        <Exec Command="&quot;$(EmscriptenRoot)/emsdk&quot; install $(EmSdkVersion)" WorkingDirectory="$(EmscriptenRoot)" Condition="!$([MSBuild]::IsOSPlatform('Windows'))" />
+        <Exec Command="&quot;$(EmscriptenRoot)\emsdk.bat&quot; activate $(EmSdkVersion)" WorkingDirectory="$(EmscriptenRoot)" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
+        <Exec Command="&quot;$(EmscriptenRoot)/emsdk&quot; activate $(EmSdkVersion)" WorkingDirectory="$(EmscriptenRoot)" Condition="!$([MSBuild]::IsOSPlatform('Windows'))" />
+    </Target>
+
+    <Target Name="ObtainWasiSdk" Condition="!(Exists('$(WasiSdkRoot)/share/wasi-sysroot'))">
+        <PropertyGroup>
+            <WasiSdkDownloadTempDir>$(IntermediateOutputPath)\wasi-sdk-temp</WasiSdkDownloadTempDir>
+        </PropertyGroup>
+
+        <MakeDir Directories="$(WasiSdkDownloadTempDir)" />
+        <DownloadFile
+                SourceUrl="$(WasiSdkUrl)"
+                DestinationFolder="$(WasiSdkDownloadTempDir)">
+            <Output TaskParameter="DownloadedFile" ItemName="WasiSdkDownloadTempFile" />
+        </DownloadFile>
+
+        <!-- Windows 10+ has tar built in, so this should work cross-platform -->
+        <Message Importance="high" Text="Extracting @(WasiSdkDownloadTempFile) to $(WasiSdkRoot)..." />
+        <MakeDir Directories="$(WasiSdkRoot)" />
+        <Exec Command="tar -xf &quot;@(WasiSdkDownloadTempFile)&quot; -C . --strip-components=1" WorkingDirectory="$(WasiSdkRoot)" />
+        <RemoveDir Directories="$(WasiSdkDownloadTempDir)" />
+    </Target>
+</Project>

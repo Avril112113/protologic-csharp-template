@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ProtoLogic.Bindings/ProtoLogic.Bindings.csproj" />
+  <Project Path="SharpFleet/SharpFleet.csproj" />
+</Solution>

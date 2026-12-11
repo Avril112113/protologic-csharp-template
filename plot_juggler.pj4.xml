@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<root binding="source" format="PlotJuggler" pj4_version="4">
+  <tabbed_widget id="" name="main" parent="main_window">
+    <Tab containers="1" id="697c1960-5670-42c8-b4f8-217861cb8154" tab_name="tab1">
+      <Container>
+        <DockSplitter count="2" orientation="-" sizes="0.50000000;0.50000000">
+          <DockArea id="07fc94d1-1495-4e9e-83b1-2da731c80222" name="...">
+            <plot id="caf338cf-377d-4c53-803e-f90993b93be8" line_width="1.0" mode="TimeSeries" style="Lines" title="" tracker_enabled="true">
+              <range bottom="-6726062.425000" left="10.000000" left_ns="10000000000" right="30019.000000" right_ns="30019000000000" top="7225263.425000" x_basis="absolute"/>
+              <curve color="#1f77b4" dataset_id="1" dataset_path="sim/perf.csv" dataset_source="perf.csv" field="cpu_used" markers_visible="true" topic="perf" visible="true"/>
+              <curve color="#d62728" dataset_id="1" dataset_path="sim/perf.csv" dataset_source="perf.csv" field="cpu_fuel" markers_visible="true" topic="perf" visible="true"/>
+              <curve color="#1ac938" dataset_id="1" dataset_path="sim/perf.csv" dataset_source="perf.csv" field="cpu_fuel_max_tick" markers_visible="true" topic="perf" visible="true"/>
+            </plot>
+          </DockArea>
+          <DockArea id="020d4993-c861-4db6-9454-e701de3a3534" name="...">
+            <plot id="8a12e965-c42b-4612-8903-fcc0f6e23465" line_width="1.0" mode="TimeSeries" style="Lines" title="" tracker_enabled="true">
+              <range bottom="-481701.700000" left="10.000000" left_ns="10000000000" right="30019.000000" right_ns="30019000000000" top="20499553.700000" x_basis="absolute"/>
+              <curve color="#ff7f0e" dataset_id="1" dataset_path="sim/perf.csv" dataset_source="perf.csv" field="memory" markers_visible="true" topic="perf" visible="true"/>
+              <curve color="#f14cc1" dataset_id="1" dataset_path="sim/perf.csv" dataset_source="perf.csv" field="memory_max" markers_visible="true" topic="perf" visible="true"/>
+            </plot>
+          </DockArea>
+        </DockSplitter>
+      </Container>
+    </Tab>
+    <Tab containers="1" id="1a119be8-a3b9-43f6-ba4d-d31495d02050" tab_name="tab2">
+      <Container>
+        <DockSplitter count="1" orientation="-" sizes="1.00000000">
+          <DockArea id="802e5f74-a63b-43df-9aa2-0ddf8dc8e205" name="...">
+            <scene3d camera_model="xy_orbit" camera_state="{&quot;azimuth&quot;:2.75538969039917,&quot;elevation&quot;:1.2307968139648438,&quot;focal&quot;:[1908.0623779296875,-1903.3623046875,0.0],&quot;fov_y&quot;:0.7853981852531433,&quot;ortho_scale&quot;:5.0,&quot;perspective&quot;:true,&quot;radius&quot;:31941.330078125}" fixed_frame="world" fixed_frame_mode="auto_root" follow_frame="" version="1">
+              <layer dataset_id="2" dataset_path="sim/radar.mcap" dataset_source="radar.mcap" display_name="radar.mcap//entities_3d" object_type="kSceneEntities" order="0" topic_name="/entities_3d" visible="true">
+                <markers color_override="false" opacity="0.6" override_color="#ff0000" wireframe="false"/>
+              </layer>
+              <scene_controls axes_visible="true" collision_opacity="0.40000001" collisions_visible="true" gizmo_opacity="1" gizmo_size_m="0.15000001" grid_divisions="10" grid_extent_m="10" grid_style="0" grid_visible="true" mesh_opacity="1" meshes_visible="true" tf_parent_lines="true"/>
+            </scene3d>
+          </DockArea>
+        </DockSplitter>
+      </Container>
+    </Tab>
+    <currentTabIndex index="1"/>
+  </tabbed_widget>
+  <data_processors/>
+  <previouslyLoaded_Datafiles>
+    <fileInfo display_offset_ns="0" filename="sim/perf.csv" prefix="" timeline_order="0">
+      <dataset display_offset_ns="0" source_index="0" source_name="perf.csv" timeline_order="0"/>
+      <plugin ID="CSV Loader" filepath_mode="source" manifest_id="csv-loader"><![CDATA[{"combined_date_index":-1,"combined_date_name":"","combined_time_index":-1,"combined_time_name":"","custom_time_format":"","delimiter":",","detect_delimiter":true,"filepath":"C:/Projects/ProtoLogic/SharpFleetTest/sim/perf.csv","time_column_index":0,"time_column_name":"timestamp","time_mode":"column","use_custom_format":false}]]></plugin>
+    </fileInfo>
+    <fileInfo display_offset_ns="0" filename="sim/radar.mcap" prefix="" timeline_order="1">
+      <dataset display_offset_ns="0" source_index="0" source_name="radar.mcap" timeline_order="1"/>
+      <plugin ID="MCAP Loader" filepath_mode="source" manifest_id="mcap-loader"><![CDATA[{"clamp_large_arrays":true,"filepath":"C:/Projects/ProtoLogic/SharpFleetTest/sim/radar.mcap","max_array_size":500,"selected_topics":["/entities_3d"],"use_header_timestamp":false,"use_log_time":false}]]></plugin>
+    </fileInfo>
+  </previouslyLoaded_Datafiles>
+  <right_panel_state splitter_sizes="2560,0" style="0" width="1.0"/>
+  <left_panel_state sources_tab="file" streaming_source="Dummy Streamer"/>
+  <curve_list_state custom_filter="" datasets_filter="" show_topics="true" show_values="false"/>
+  <chrome_state left_panel_visible="true" main_splitter_sizes="400,2126"/>
+  <source_timeline name_column_width="140" scroll_left_ns="0" scroll_top_px="0" snap="true" zoom="9.9999999999999995e-08"/>
+  <pinned_toolboxes/>
+</root>

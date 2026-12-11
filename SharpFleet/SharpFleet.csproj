@@ -1,0 +1,56 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Library</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <PublishTrimmed>true</PublishTrimmed>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <!-- The Protologic.Sim host instantiates the module with Wasmtime's pooling
+             InstanceLimits (tableElements=1024, max memory 20 MB) and rejects any
+             defined table whose minimum exceeds 1024 at instantiation. A plain Debug
+             (Optimize=false) WASI module emits a funcref table of 1920 elements —
+             uninstantiable. Force ILC -O (and the matching wasm/llvm size pipeline) in
+             Debug too; native debug symbols (-g) still emit. InvariantTimezone strips
+             the TimeZoneInfo/native timezone paths that drag ~100 address-taken entries
+             into the indirect-call table. Measured (Debug): table[0] = 982, 20 pages
+             initial linear memory. Keep these in sync with the host's limits. -->
+        <Optimize>true</Optimize>
+        <InvariantTimezone>true</InvariantTimezone>
+        <UseAppHost>false</UseAppHost>
+        <SelfContained>true</SelfContained>
+        <RuntimeIdentifier>wasi-wasm</RuntimeIdentifier>
+        <!-- wasi-wasm isn't a GA workload; resolve packages directly instead of via the workload resolver. -->
+        <MSBuildEnableWorkloadResolver>false</MSBuildEnableWorkloadResolver>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\ProtoLogic.Bindings\ProtoLogic.Bindings.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- dotnet/runtimelab NativeAOT-LLVM. Pinned exactly. These come from the dotnet-experimental
+             feed (see nuget.config). NOTE: the 10.0 wave builds for wasip2 out of the box; this project
+             overrides the target triple and drops the component-type flag (see Directory.Build.targets)
+             to get a Preview 1 core module instead. That configuration is unsupported upstream. -->
+        <PackageReference Include="Microsoft.DotNet.ILCompiler.LLVM" Version="10.0.0-rc.1.26357.1" />
+        <PackageReference Include="runtime.win-x64.Microsoft.DotNet.ILCompiler.LLVM" Version="10.0.0-rc.1.26357.1" />
+        <PackageReference Include="runtime.wasi-wasm.Microsoft.DotNet.ILCompiler.LLVM" Version="10.0.0-rc.1.26357.1" />
+    </ItemGroup>
+
+    <!-- For simplicity, publish on build -->
+    <Target Name="RunAotBuild" AfterTargets="Build" DependsOnTargets="Publish" />
+
+    <!-- REQUIRED before the module can run on Protologic.Sim: shrink the workstation-GC
+         segment size (16 MiB -> 2 MiB, incl. the matching round-up masks) so runtime init
+         fits the host's 20 MB pooling cap. Confined to WKS::GCHeap::Initialize +
+         WKS::gc_heap::compute_memory_settings; see tools/patch-wasi-module.py for why the
+         rewrite must not touch the other 16 MiB constants (bit-24 flag tests in the GC
+         mark paths and dlmalloc masks). Fails the build loudly if the module layout
+         changes (e.g. after a toolchain upgrade) instead of producing a broken binary. -->
+    <Target Name="PatchWasmGcSegments" AfterTargets="Publish">
+        <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\tools\patch-wasi-module.py&quot; &quot;$(MSBuildProjectDirectory)\$(BaseOutputPath)$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\native\SharpFleetTest.wasm&quot; &quot;$(MSBuildProjectDirectory)\$(BaseOutputPath)$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\publish\SharpFleetTest.wasm&quot;" />
+    </Target>
+
+</Project>
