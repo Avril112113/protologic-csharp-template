@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 namespace ProtoLogic.Bindings;
 
 
-public static partial class Debug {
+public static partial class FleetDebug {
 	[WasmImportLinkage]
     [LibraryImport("protologic", EntryPoint = "cpu_get_fuel")]
 	public static partial long CpuGetFuel();

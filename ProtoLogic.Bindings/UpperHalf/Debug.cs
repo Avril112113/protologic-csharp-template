@@ -5,7 +5,7 @@ using System.Text;
 namespace ProtoLogic.Bindings;
 
 
-public static partial class Debug
+public static partial class FleetDebug
 {
 	public static void DebugLogData(string name, string col, float value)
 	{

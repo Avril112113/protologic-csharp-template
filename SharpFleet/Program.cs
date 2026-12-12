@@ -2,7 +2,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using ProtoLogic.Bindings;
-using Debug = ProtoLogic.Bindings.Debug;
 
 namespace SharpFleet;
 
@@ -55,19 +54,19 @@ public class Program
 		Span<RadarContactInfo> contacts = stackalloc RadarContactInfo[MainState.RadarContactCount];
 		Radar.RadarGetContactList2(ref MemoryMarshal.GetReference(contacts), MainState.RadarContactCount, Unsafe.SizeOf<RadarContactInfo>());
 
-		Debug.DebugLogData("radar", Cached.Format($"radar/{MainState.VehicleId}/type"), (int)(Env.IsShip ? EntityTypes.SpaceBattleShip : EntityTypes.Missile));
-		Debug.DebugLogData("radar", Cached.Format($"radar/{MainState.VehicleId}/x"), MainState.Position.X);
-		Debug.DebugLogData("radar", Cached.Format($"radar/{MainState.VehicleId}/y"), MainState.Position.Y);
-		Debug.DebugLogData("radar", Cached.Format($"radar/{MainState.VehicleId}/z"), MainState.Position.Z);
+		FleetDebug.DebugLogData("radar", Cached.Format($"radar/{MainState.VehicleId}/type"), (int)(Env.IsShip ? EntityTypes.SpaceBattleShip : EntityTypes.Missile));
+		FleetDebug.DebugLogData("radar", Cached.Format($"radar/{MainState.VehicleId}/x"), MainState.Position.X);
+		FleetDebug.DebugLogData("radar", Cached.Format($"radar/{MainState.VehicleId}/y"), MainState.Position.Y);
+		FleetDebug.DebugLogData("radar", Cached.Format($"radar/{MainState.VehicleId}/z"), MainState.Position.Z);
 		
 		foreach (var contact in contacts) {
 			var keys = GetContactKeys(contact.id);
-			Debug.DebugLogData("radar", keys.id, contact.id);
-			Debug.DebugLogData("radar", keys.type, (int)contact.type);
-			Debug.DebugLogData("radar", keys.signal_strength, contact.signal_strength);
-			Debug.DebugLogData("radar", keys.x, contact.x);
-			Debug.DebugLogData("radar", keys.y, contact.y);
-			Debug.DebugLogData("radar", keys.z, contact.z);
+			FleetDebug.DebugLogData("radar", keys.id, contact.id);
+			FleetDebug.DebugLogData("radar", keys.type, (int)contact.type);
+			FleetDebug.DebugLogData("radar", keys.signal_strength, contact.signal_strength);
+			FleetDebug.DebugLogData("radar", keys.x, contact.x);
+			FleetDebug.DebugLogData("radar", keys.y, contact.y);
+			FleetDebug.DebugLogData("radar", keys.z, contact.z);
 		}
 
 		if (Env.IsShip) {
@@ -86,12 +85,12 @@ public class Program
 		Vehicle.WheelSetTorque(1f, 0, 0);
 
 		if (Env.IsShip) {
-			Debug.DebugLogData("perf", "tick", Extras.CurrentTick);
-			Debug.DebugLogData("perf", "cpu_used", Extras.UsedCpuFuel);
-			Debug.DebugLogData("perf", "cpu_fuel", Debug.CpuGetFuel());
-			Debug.DebugLogData("perf", "cpu_fuel_max_tick", Constants.ShipPerTickCpuFuel);
-			Debug.DebugLogData("perf", "memory", GC.GetTotalMemory(false));
-			Debug.DebugLogData("perf", "memory_max", 20_000_000);
+			FleetDebug.DebugLogData("perf", "tick", Extras.CurrentTick);
+			FleetDebug.DebugLogData("perf", "cpu_used", Extras.UsedCpuFuel);
+			FleetDebug.DebugLogData("perf", "cpu_fuel", FleetDebug.CpuGetFuel());
+			FleetDebug.DebugLogData("perf", "cpu_fuel_max_tick", Constants.ShipPerTickCpuFuel);
+			FleetDebug.DebugLogData("perf", "memory", GC.GetTotalMemory(false));
+			FleetDebug.DebugLogData("perf", "memory_max", 20_000_000);
 		}
 
 		if (Stopwatch.GetElapsedTime(0).TotalSeconds > 30) {
