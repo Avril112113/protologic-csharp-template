@@ -11,7 +11,7 @@ public static class MainState {
 	private static _MainState _data;
 
 	static MainState() {
-		Queries.SharedMemorySetReadAddress(ref _data, Unsafe.SizeOf<_MainState>());
+		QuickState.SharedMemorySetReadAddress(ref _data, Unsafe.SizeOf<_MainState>());
 	}
 
 	public static Vector3 Position => _data.Position;

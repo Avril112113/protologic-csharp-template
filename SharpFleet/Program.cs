@@ -44,16 +44,16 @@ public class Program
 		// }
 		
 		if (Env.IsShip && Extras.CurrentTick == 0) {
-			Actions.MissileLauncherSetWarheadType(0, MissileWarhead.Inert);
-			Actions.MissileLauncherSetEngineType(0, MissileEngine.LowThrust);
-			Actions.MissileLauncherTrigger(0);
+			Weapons.MissileLauncherSetWarheadType(0, MissileWarhead.Inert);
+			Weapons.MissileLauncherSetEngineType(0, MissileEngine.LowThrust);
+			Weapons.MissileLauncherTrigger(0);
 		}
 	}
 	
 	private void Tick()
 	{
 		Span<RadarContactInfo> contacts = stackalloc RadarContactInfo[MainState.RadarContactCount];
-		Queries.RadarGetContactList2(ref MemoryMarshal.GetReference(contacts), MainState.RadarContactCount, Unsafe.SizeOf<RadarContactInfo>());
+		Radar.RadarGetContactList2(ref MemoryMarshal.GetReference(contacts), MainState.RadarContactCount, Unsafe.SizeOf<RadarContactInfo>());
 
 		Debug.DebugLogData("radar", Cached.Format($"radar/{MainState.VehicleId}/type"), (int)(Env.IsShip ? EntityTypes.SpaceBattleShip : EntityTypes.Missile));
 		Debug.DebugLogData("radar", Cached.Format($"radar/{MainState.VehicleId}/x"), MainState.Position.X);
@@ -71,31 +71,31 @@ public class Program
 		}
 
 		if (Env.IsShip) {
-			Actions.RadarSetBearing(270);
-			Actions.RadarSetElevation(0);
-			Actions.RadarSetAngle(Constants.ShipRadarMaxAngle);
-			Actions.RadarTrigger();
+			Radar.RadarSetBearing(270);
+			Radar.RadarSetElevation(0);
+			Radar.RadarSetAngle(Constants.ShipRadarMaxAngle);
+			Radar.RadarTrigger();
 		} else {
-			Actions.RadarSetBearing(0);
-			Actions.RadarSetElevation(0);
-			Actions.RadarSetAngle(Constants.MissileRadarMaxAngle);
-			Actions.RadarTrigger();
+			Radar.RadarSetBearing(0);
+			Radar.RadarSetElevation(0);
+			Radar.RadarSetAngle(Constants.MissileRadarMaxAngle);
+			Radar.RadarTrigger();
 		}
 		
-		Actions.EngineSetThrottle(1f);
-		Actions.WheelSetTorque(1f, 0, 0);
+		Vehicle.EngineSetThrottle(1f);
+		Vehicle.WheelSetTorque(1f, 0, 0);
 
 		if (Env.IsShip) {
 			Debug.DebugLogData("perf", "tick", Extras.CurrentTick);
 			Debug.DebugLogData("perf", "cpu_used", Extras.UsedCpuFuel);
-			Debug.DebugLogData("perf", "cpu_fuel", Queries.CpuGetFuel());
+			Debug.DebugLogData("perf", "cpu_fuel", Debug.CpuGetFuel());
 			Debug.DebugLogData("perf", "cpu_fuel_max_tick", Constants.ShipPerTickCpuFuel);
 			Debug.DebugLogData("perf", "memory", GC.GetTotalMemory(false));
 			Debug.DebugLogData("perf", "memory_max", 20_000_000);
 		}
 
 		if (Stopwatch.GetElapsedTime(0).TotalSeconds > 30) {
-			Actions.ShipSelfDestruct();
+			Vehicle.ShipSelfDestruct();
 		}
 	}
 }

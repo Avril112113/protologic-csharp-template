@@ -7,40 +7,8 @@ using System.Runtime.InteropServices;
 namespace ProtoLogic.Bindings;
 
 
-/// All functions related to "doing" stuff.
-public static partial class Actions {
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "ship_self_destruct")]
-	public static partial void ShipSelfDestruct();
-
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "engine_set_throttle")]
-	public static partial void EngineSetThrottle(float throttle);
-
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "wheel_set_torque")]
-	public static partial void WheelSetTorque(float x, float y, float z);
-
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "runninglight_set_state")]
-	public static partial void RunninglightSetState(int state);
-
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "radar_set_angle")]
-	public static partial void RadarSetAngle(float angle);
-
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "radar_set_bearing")]
-	public static partial void RadarSetBearing(float bearing);
-
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "radar_set_elevation")]
-	public static partial void RadarSetElevation(float elevation);
-
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "radar_trigger")]
-	public static partial void RadarTrigger();
-
+/// Control the individual weapons on this vehicle.
+public static partial class Weapons {
 	[WasmImportLinkage]
     [LibraryImport("protologic", EntryPoint = "gun0_set_bearing")]
 	public static partial void Gun0SetBearing(float bearing);
@@ -122,22 +90,6 @@ public static partial class Actions {
 	public static partial void Gun3Reload(AmmoType ammo);
 
 	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "debug_shape_sphere_create")]
-	public static partial int DebugShapeSphereCreate(float x, float y, float z, float radius, float r, float g, float b);
-
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "debug_shape_line_create")]
-	public static partial int DebugShapeLineCreate(float x1, float y1, float z1, float x2, float y2, float z2, float r, float g, float b);
-
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "debug_shape_destroy")]
-	public static partial void DebugShapeDestroy(int id);
-
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "debug_pause")]
-	public static partial void DebugPause();
-
-	[WasmImportLinkage]
     [LibraryImport("protologic", EntryPoint = "missilelauncher_trigger")]
 	public static partial void MissileLauncherTrigger(int index);
 
@@ -164,9 +116,5 @@ public static partial class Actions {
 	[WasmImportLinkage]
     [LibraryImport("protologic", EntryPoint = "missilelauncher_get_fuelload")]
 	public static partial float MissileLauncherGetFuelLoad();
-
-	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "warhead_arm")]
-	public static partial void WarheadArm();
 
 }

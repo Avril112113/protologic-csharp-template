@@ -7,18 +7,23 @@ using System.Runtime.InteropServices;
 namespace ProtoLogic.Bindings;
 
 
-public static partial class Queries {
+/// Used to communicate between Ships and Missiles.
+public static partial class Radar {
 	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "sharedmemory_set_readaddress")]
-	public static partial void SharedMemorySetReadAddress(ref _MainState addr, int size);
+    [LibraryImport("protologic", EntryPoint = "radar_set_angle")]
+	public static partial void RadarSetAngle(float angle);
 
 	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "read_quickstate")]
-	public static partial void ReadQuickState(ref _MainState addr, int size);
+    [LibraryImport("protologic", EntryPoint = "radar_set_bearing")]
+	public static partial void RadarSetBearing(float bearing);
 
 	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "cpu_get_fuel")]
-	public static partial long CpuGetFuel();
+    [LibraryImport("protologic", EntryPoint = "radar_set_elevation")]
+	public static partial void RadarSetElevation(float elevation);
+
+	[WasmImportLinkage]
+    [LibraryImport("protologic", EntryPoint = "radar_trigger")]
+	public static partial void RadarTrigger();
 
 	[Obsolete]
 	[WasmImportLinkage]
