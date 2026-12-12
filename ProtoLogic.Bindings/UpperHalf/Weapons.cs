@@ -4,6 +4,8 @@ namespace ProtoLogic.Bindings;
 
 public static partial class Weapons
 {
+	public const int GunCount = 4;
+	
 	public static void GunSetBearing(int index, float bearing)
 	{
 		switch (index) {
@@ -11,7 +13,7 @@ public static partial class Weapons
 			case 1: Gun1SetBearing(bearing); break;
 			case 2: Gun2SetBearing(bearing); break;
 			case 3: Gun3SetBearing(bearing); break;
-			default: throw new ArgumentOutOfRangeException(nameof(index), index, null);
+			default: throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index");
 		}
 	}
 	
@@ -22,7 +24,7 @@ public static partial class Weapons
 			case 1: Gun1SetElevation(elevation); break;
 			case 2: Gun2SetElevation(elevation); break;
 			case 3: Gun3SetElevation(elevation); break;
-			default: throw new ArgumentOutOfRangeException(nameof(index), index, null);
+			default: throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index");
 		}
 	}
 	
@@ -33,7 +35,7 @@ public static partial class Weapons
 			case 1: Gun1SetFuse(fuse); break;
 			case 2: Gun2SetFuse(fuse); break;
 			case 3: Gun3SetFuse(fuse); break;
-			default: throw new ArgumentOutOfRangeException(nameof(index), index, null);
+			default: throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index");
 		}
 	}
 	
@@ -44,7 +46,7 @@ public static partial class Weapons
 			case 1: Gun1Trigger(); break;
 			case 2: Gun2Trigger(); break;
 			case 3: Gun3Trigger(); break;
-			default: throw new ArgumentOutOfRangeException(nameof(index), index, null);
+			default: throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index");
 		}
 	}
 	
@@ -55,7 +57,7 @@ public static partial class Weapons
 			case 1: Gun1Reload(ammo); break;
 			case 2: Gun2Reload(ammo); break;
 			case 3: Gun3Reload(ammo); break;
-			default: throw new ArgumentOutOfRangeException(nameof(index), index, null);
+			default: throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index");
 		}
 	}
 }

@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 namespace ProtoLogic.Bindings;
 
 
-public static class MainState {
+public static partial class MainState {
 	private static _MainState _data;
 
 	static MainState() {
