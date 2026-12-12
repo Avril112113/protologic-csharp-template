@@ -50,7 +50,7 @@
          mark paths and dlmalloc masks). Fails the build loudly if the module layout
          changes (e.g. after a toolchain upgrade) instead of producing a broken binary. -->
     <Target Name="PatchWasmGcSegments" AfterTargets="Publish">
-        <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\tools\patch-wasi-module.py&quot; &quot;$(MSBuildProjectDirectory)\$(BaseOutputPath)$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\native\SharpFleetTest.wasm&quot; &quot;$(MSBuildProjectDirectory)\$(BaseOutputPath)$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\publish\SharpFleetTest.wasm&quot;" />
+        <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\tools\patch-wasi-module.py&quot; &quot;$(MSBuildProjectDirectory)\$(BaseOutputPath)$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\native\SharpFleet.wasm&quot; &quot;$(MSBuildProjectDirectory)\$(BaseOutputPath)$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\publish\SharpFleet.wasm&quot;" />
     </Target>
 
 </Project>
