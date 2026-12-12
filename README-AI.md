@@ -1,4 +1,4 @@
-# SharpFleetTest — C# → WebAssembly (WASI Preview 1)
+# SharpFleet — C# → WebAssembly (WASI Preview 1)
 
 C# → WASM pipeline producing **WASI Preview 1** (`wasm32-unknown-wasip1`) modules via the
 dotnet/runtimelab NativeAOT-LLVM toolchain, runnable under any p1 runtime (developed
@@ -16,7 +16,7 @@ the versions as the contract.
 
 | Path | What it is |
 | --- | --- |
-| `SharpFleetTest/` | The C# → wasm app (`FleetMain.cs`). Outputs a p1 command module. |
+| `SharpFleet/` | The C# → wasm app (`FleetMain.cs`). Outputs a p1 command module. |
 | `ProtoLogic.Bindings/` | Generated P/Invoke bindings (`net10.0`). Must emit `[WasmImportLinkage]` — see below. |
 | `Directory.Build.targets` | Toolchain acquisition + the p1 overrides. Do not delete the hooks/overrides. |
 | `tools/patch-wasi-module.py` | REQUIRED post-publish GC segment-size patch (see Protologic.Sim host below). |
@@ -37,7 +37,7 @@ dotnet build                  # Debug publish (RunAotBuild publishes on build, o
 dotnet build -c Release       # Release publish
 ```
 
-Output: `SharpFleetTest\bin\{Debug|Release}\net10.0\wasi-wasm\publish\SharpFleetTest.wasm`
+Output: `SharpFleet\bin\{Debug|Release}\net10.0\wasi-wasm\publish\SharpFleet.wasm`
 
 **Debug forcing `Optimize=true` is intentional.** The Protologic.Sim host (Wasmtime, pooling
 allocator) configures `SetLimits(instances: 1, memorySize: 20_000_000, tableElements: 1024,
@@ -52,7 +52,7 @@ unless you also re-verify against the host's limits.
 ## Run
 
 ```powershell
-wasmtime run bin\Release\net10.0\wasi-wasm\publish\SharpFleetTest.wasm arg1 arg2
+wasmtime run bin\Release\net10.0\wasi-wasm\publish\SharpFleet.wasm arg1 arg2
 ```
 
 ## How it works
@@ -105,14 +105,6 @@ The Sim instantiates the module with Wasmtime's pooling allocator
 and drives frames by calling the exported `tick` reactor entry point (via
 `[UnmanagedCallersOnly]`). `--debug true` is required for fleet `Console` output.
 
-Verification command line:
-
-```powershell
-& 'C:/Projects/ProtoLogic/Protologic.Sim/Protologic.Terminal/bin/Debug/net10.0/Protologic.Terminal.exe' `
-  --debug true -o ./sim/replay -f ".\SharpFleetTest\bin\Release\net10.0\wasi-wasm\native\SharpFleetTest.wasm" `
-  ".\SharpFleetTest\bin\Release\net10.0\wasi-wasm\native\SharpFleetTest.wasm"
-```
-
 **Status (verified 2026-12-12): full battles complete at the production 20 MB cap — both
 fleets, ~89.9k printed tick lines, no traps, GC stable (heap plateaus ~180 KB), from clean
 `bin`/`obj`-deleted rebuilds, native and publish outputs.**
@@ -153,7 +145,7 @@ fails the build loudly if the module layout shifts (e.g. after a toolchain upgra
 than emitting a broken binary. If it ever fires, re-derive the sites from a fresh
 `wasm-objdump -d` of the failing module before touching the patterns.
 
-- No runtime knobs are required in `SharpFleetTest.csproj`; `System.GC.*` knobs were
+- No runtime knobs are required in `SharpFleet.csproj`; `System.GC.*` knobs were
   verified inert and none are set.
 - `--env` does not change the outcome.
 - Debug and Release both get the patch (the target runs after every `Publish`, and this
