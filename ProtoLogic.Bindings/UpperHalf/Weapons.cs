@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace ProtoLogic.Bindings;
 
@@ -6,6 +7,7 @@ public static partial class Weapons
 {
 	public const int GunCount = 4;
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static void GunSetBearing(int index, float bearing)
 	{
 		switch (index) {
@@ -17,6 +19,7 @@ public static partial class Weapons
 		}
 	}
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static void GunSetElevation(int index, float elevation)
 	{
 		switch (index) {
@@ -28,6 +31,7 @@ public static partial class Weapons
 		}
 	}
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static void GunSetFuse(int index, float fuse)
 	{
 		switch (index) {
@@ -39,6 +43,7 @@ public static partial class Weapons
 		}
 	}
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static void GunTrigger(int index)
 	{
 		switch (index) {
@@ -50,6 +55,7 @@ public static partial class Weapons
 		}
 	}
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static void GunReload(int index, AmmoType ammo)
 	{
 		switch (index) {

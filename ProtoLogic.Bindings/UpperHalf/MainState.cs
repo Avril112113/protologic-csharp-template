@@ -1,7 +1,10 @@
-﻿namespace ProtoLogic.Bindings;
+﻿using System.Runtime.CompilerServices;
+
+namespace ProtoLogic.Bindings;
 
 public partial class MainState
 {
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float GetGunBearing(int index) => index switch {
 		0 => GunBearing0,
 		1 => GunBearing1,
@@ -10,6 +13,7 @@ public partial class MainState
 		_ => throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index")
 	};
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float GetGunElevation(int index) => index switch {
 		0 => GunElevation0,
 		1 => GunElevation1,
@@ -18,6 +22,7 @@ public partial class MainState
 		_ => throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index")
 	};
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float GetGunRefireTime(int index) => index switch {
 		0 => GunRefireTime0,
 		1 => GunRefireTime1,
@@ -26,6 +31,7 @@ public partial class MainState
 		_ => throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index")
 	};
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float GetGunReloadTime(int index) => index switch {
 		0 => GunReloadTime0,
 		1 => GunReloadTime1,
@@ -34,6 +40,7 @@ public partial class MainState
 		_ => throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index")
 	};
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static ushort GetGunMagazineCapacity(int index) => index switch {
 		0 => GunMagazineCapacity0,
 		1 => GunMagazineCapacity1,
@@ -42,6 +49,7 @@ public partial class MainState
 		_ => throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index")
 	};
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static ushort GetGunMagazineRemaining(int index) => index switch {
 		0 => GunMagazineRemaining0,
 		1 => GunMagazineRemaining1,
@@ -50,6 +58,7 @@ public partial class MainState
 		_ => throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index")
 	};
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static AmmoType GetGunAmmoType(int index) => index switch {
 		0 => GunAmmoType0,
 		1 => GunAmmoType1,
@@ -58,6 +67,7 @@ public partial class MainState
 		_ => throw new ArgumentOutOfRangeException(nameof(index), index, "Invalid gun index")
 	};
 	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float GetMissileLauncherReloadTime(int index) => index switch {
 		0 => MissileLauncherReloadTime0,
 		1 => MissileLauncherReloadTime1,
