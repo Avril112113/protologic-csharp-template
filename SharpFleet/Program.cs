@@ -43,9 +43,7 @@ public class Program
 		// }
 		
 		if (Env.IsShip && Extras.CurrentTick == 0) {
-			Weapons.MissileLauncherSetWarheadType(0, MissileWarhead.Inert);
-			Weapons.MissileLauncherSetEngineType(0, MissileEngine.LowThrust);
-			Weapons.MissileLauncherTrigger(0);
+			Weapons.MissileLaunchers[0].Trigger(MissileEngine.LowThrust, MissileWarhead.Flak);
 		}
 	}
 	
@@ -70,15 +68,27 @@ public class Program
 		}
 
 		if (Env.IsShip) {
-			Radar.RadarSetBearing(270);
-			Radar.RadarSetElevation(0);
-			Radar.RadarSetAngle(Constants.ShipRadarMaxAngle);
-			Radar.RadarTrigger();
+			// Ship radar is mounted on the top and rotated 90 degrees, where positive is rotating to behind the ship.
+			Radar.RadarTrigger(Constants.ShipRadarMaxAngle, 270, 0);
 		} else {
-			Radar.RadarSetBearing(0);
-			Radar.RadarSetElevation(0);
-			Radar.RadarSetAngle(Constants.MissileRadarMaxAngle);
-			Radar.RadarTrigger();
+			// Missile radars are front mounted.
+			Radar.RadarTrigger(Constants.MissileRadarMaxAngle, 0, 0);
+		}
+		
+		if (Env.IsShip) {
+			var gun = Weapons.Guns[0];
+			if (gun.MagazineRemaining > 0) {
+				gun.Bearing = 0;
+				gun.Elevation = 0;
+				const AmmoType ammo = AmmoType.ArmourPiercing;
+				if (gun.AmmoType != ammo) {
+					Console.WriteLine($"Reloading gun {gun.GunIndex} with {ammo}");
+					gun.Reload(ammo);
+				} else if (gun is { ReloadTime: <= 0, RefireTime: <= 0 }) {
+					Console.WriteLine($"Shooting gun {gun.GunIndex} with {ammo}");
+					gun.Trigger(Constants.TurretMaxFuse);
+				}
+			}
 		}
 		
 		Vehicle.EngineSetThrottle(1f);
