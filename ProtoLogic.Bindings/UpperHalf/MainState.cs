@@ -4,6 +4,11 @@ namespace ProtoLogic.Bindings;
 
 public partial class MainState
 {
+	// Ensure this lines up with the length of _MainState.GunXXX fixed array fields.
+	public const int GunCount = 4;
+	// Ensure this lines up with the length of _MainState.MissileLauncherXXX fixed array fields.
+	public const int MissileLauncherCount = 19;
+	
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float GetGunBearing(int index) => index switch {
 		0 => GunBearing0,
