@@ -107,14 +107,14 @@ public static partial class Weapons {
 
 	[WasmImportLinkage]
     [LibraryImport("protologic", EntryPoint = "missilelauncher_get_enginetype")]
-	public static partial int MissileLauncherGetEngineType();
+	public static partial MissileEngine MissileLauncherGetEngineType(int index);
 
 	[WasmImportLinkage]
     [LibraryImport("protologic", EntryPoint = "missilelauncher_get_warheadtype")]
-	public static partial int MissileLauncherGetWarheadType();
+	public static partial MissileWarhead MissileLauncherGetWarheadType(int index);
 
 	[WasmImportLinkage]
     [LibraryImport("protologic", EntryPoint = "missilelauncher_get_fuelload")]
-	public static partial float MissileLauncherGetFuelLoad();
+	public static partial float MissileLauncherGetFuelLoad(int index);
 
 }

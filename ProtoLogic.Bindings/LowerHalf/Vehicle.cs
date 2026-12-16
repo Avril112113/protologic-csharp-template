@@ -22,10 +22,6 @@ public static partial class Vehicle {
 	public static partial void WheelSetTorque(float x, float y, float z);
 
 	[WasmImportLinkage]
-    [LibraryImport("protologic", EntryPoint = "runninglight_set_state")]
-	public static partial void RunninglightSetState(int state);
-
-	[WasmImportLinkage]
     [LibraryImport("protologic", EntryPoint = "warhead_arm")]
 	public static partial void WarheadArm();
 
