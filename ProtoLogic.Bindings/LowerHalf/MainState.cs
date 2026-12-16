@@ -9,6 +9,10 @@ namespace ProtoLogic.Bindings;
 
 public static partial class MainState {
 	private static _MainState _data;
+	public static ref _MainState Data {
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		get => ref _data;
+	}
 
 	static MainState() {
 		QuickState.SharedMemorySetReadAddress(ref _data, Unsafe.SizeOf<_MainState>());
